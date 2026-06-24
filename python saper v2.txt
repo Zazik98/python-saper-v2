@@ -1,0 +1,66 @@
+import tkinter as tk
+from tkinter import messagebox
+import random
+
+SIZE = 5
+MINES = 5
+
+class Minesweeper:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Сапёр")
+
+        self.buttons = []
+        self.opened = 0
+
+        self.mines = set()
+        while len(self.mines) < MINES:
+            x = random.randint(0, SIZE - 1)
+            y = random.randint(0, SIZE - 1)
+            self.mines.add((x, y))
+
+        self.create_field()
+
+    def create_field(self):
+        for x in range(SIZE):
+            row = []
+
+            for y in range(SIZE):
+                btn = tk.Button(
+                    self.root,
+                    width=4,
+                    height=2,
+                    command=lambda x=x, y=y: self.click(x, y)
+                )
+
+                btn.grid(row=x, column=y)
+                row.append(btn)
+
+            self.buttons.append(row)
+
+    def click(self, x, y):
+        btn = self.buttons[x][y]
+
+        if btn["state"] == "disabled":
+            return
+
+        if (x, y) in self.mines:
+            btn.config(text="💣")
+            self.game_over()
+            return
+
+        btn.config(text="✓", state="disabled")
+        self.opened += 1
+
+        if self.opened == SIZE * SIZE - MINES:
+            messagebox.showinfo("Победа", "Ты победил!")
+
+    def game_over(self):
+        for x, y in self.mines:
+            self.buttons[x][y].config(text="💣")
+
+        messagebox.showerror("Конец игры", "Ты подорвался!")
+
+root = tk.Tk()
+game = Minesweeper(root)
+root.mainloop()
